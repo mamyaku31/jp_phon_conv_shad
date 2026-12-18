@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html>
+<title>日本語の音声産出と聴覚に関する実験</title>
+<head>
+  <meta charset="utf-8">
+  <script src="https://unpkg.com/jspsych@7.3.4"></script>
+  <script src="https://unpkg.com/@jspsych/plugin-browser-check@1.0.3"></script>
+  <script src="https://unpkg.com/@jspsych/plugin-preload@1.1.3"></script>
+  <script src="https://unpkg.com/@jspsych/plugin-html-keyboard-response@1.1.3"></script>
+  <script src="https://unpkg.com/@jspsych/plugin-html-button-response@1.2.0"></script>
+  <script src="https://unpkg.com/@jspsych/plugin-audio-button-response@1.2.0"></script>
+  <script src="https://unpkg.com/@jspsych/plugin-audio-keyboard-response@1.1.3"></script>
+  <script src="https://unpkg.com/@jspsych/plugin-html-audio-response@1.0.3"></script>
+  <script src="https://unpkg.com/@jspsych/plugin-initialize-microphone@1.0.3"></script>
+  <script src="https://unpkg.com/@jspsych/plugin-html-audio-response@1.0.3"></script>
+  <script src="https://unpkg.com/@jspsych/plugin-call-function@1.2.0"></script>
+  <script src="https://unpkg.com/@jspsych/plugin-survey-text@1.1.3"></script>
+  <script src="https://unpkg.com/@jspsych/plugin-initialize-microphone@1.0.3"></script>
+  <script src="https://unpkg.com/@jspsych/plugin-survey-multi-choice@1.1.3"></script>
+  <script src="https://unpkg.com/@jspsych/plugin-survey-likert@1.1.3"></script>
+  <script src="https://unpkg.com/@jspsych/plugin-call-function@1.1.2"></script>
+
+  <link rel="stylesheet" href="https://unpkg.com/jspsych@7.3.4/css/jspsych.css">
+</head>
+<body>
+<script>
+  const jsPsych = initJsPsych({
+  show_progress_bar: true,
+  message_progress_bar: '実験終了まで',
+  auto_update_progress_bar: true,
+  on_finish: function() {
+    window.location = "https://google.com"
+  }
+});
+
+const IMG_DIR = "image/";
+const WAV_DIR = "wav/";
+const imgFor = (w) => IMG_DIR + w + ".png";
+
+// TODO: replace with the actual letter stimuli and the matching audio files
+// uploaded from convergence_pilot_production (audio filename = bare filename in STIMULI)
+const words = ["文章", "豚肉", "ふくろう", "飛行機", "靴下", "紫", "履歴書",
+"裁判", "真実", "身体", "魂", "建物", "運命", "若者", "唯一"];
+const audioFor = (w) => WAV_DIR + w + ".wav";
+
+// Metadata per word, saved with every trial of that word.
+// TODO: fill in the real values for the words marked null (only 紫 is filled in so far).
+const wordMeta = (item, item_kana, item_ro) => ({
+  type: null, target_filler: null, no: null,
+  item_kana, item, item_ro, julius: null,
+  HLLL: null, fst_mora_v: null
+});
+const WORD_META = {
+  "文章": { type: "tokyo", target_filler: "target", no: "1", item_kana: "ぶんしょう",
+          item: "文章", item_ro: "bunshou", julius: "ぶんしょー", HLLL: "yes", fst_mora_v: "u" },
+  "豚肉": { type: "tokyo", target_filler: "target", no: "2", item_kana: "ぶたにく",
+          item: "豚肉", item_ro: "butaniku", julius: "ぶたにく", HLLL: "no", fst_mora_v: "u" },
+  "ふくろう": { type: "tokyo", target_filler: "target", no: "3", item_kana: "ふくろう",
+          item: "ふくろう", item_ro: "fukurou", julius: "ふくろー", HLLL: "no", fst_mora_v: "u" },
+  "飛行機": { type: "tokyo", target_filler: "filler", no: "4", item_kana: "ひこうき",
+          item: "飛行機", item_ro: "hikouki", julius: "ひこーき", HLLL: "no", fst_mora_v: "i" },
+  "靴下": { type: "tokyo", target_filler: "target", no: "5", item_kana: "くつした",
+          item: "靴下", item_ro: "kutsusita", julius: "くつした", HLLL: "no", fst_mora_v: "u" },
+  "紫": { type: "tokyo", target_filler: "target", no: "6", item_kana: "むらさき",
+          item: "紫", item_ro: "murasaki", julius: "むらさき", HLLL: "no", fst_mora_v: "u" },
+  "履歴書": { type: "tokyo", target_filler: "filler", no: "7", item_kana: "りれきしょ",
+          item: "履歴書", item_ro: "rirekisho", julius: "りれきしょ", HLLL: "no", fst_mora_v: "i" },
+  "裁判": { type: "tokyo", target_filler: "target", no: "8", item_kana: "さいばん",
+          item: "裁判", item_ro: "saiban", julius: "さいばん", HLLL: "yes", fst_mora_v: "a" },
+  "真実": { type: "tokyo", target_filler: "target", no: "9", item_kana: "しんじつ",
+          item: "真実", item_ro: "shinjitsu", julius: "しんじつ", HLLL: "yes", fst_mora_v: "i" },
+  "身体": { type: "tokyo", target_filler: "target", no: "10", item_kana: "しんたい",
+          item: "身体", item_ro: "shintai", julius: "しんたい", HLLL: "yes", fst_mora_v: "i" },
+  "魂": { type: "tokyo", target_filler: "target", no: "11", item_kana: "たましい",
+          item: "魂", item_ro: "tamashii", julius: "たましー", HLLL: "yes", fst_mora_v: "a" },
+  "建物": { type: "tokyo", target_filler: "filler", no: "12", item_kana: "たてもの",
+          item: "建物", item_ro: "tatemono", julius: "たてもの", HLLL: "no", fst_mora_v: "a" },
+  "運命": { type: "tokyo", target_filler: "target", no: "13", item_kana: "うんめい",
+          item: "運命", item_ro: "unmei", julius: "うんめー", HLLL: "yes", fst_mora_v: "u" },
+  "若者": { type: "tokyo", target_filler: "filler", no: "14", item_kana: "わかもの",
+          item: "若者", item_ro: "wakamono", julius: "わかもの", HLLL: "no", fst_mora_v: "a" },
+  "唯一": { type: "tokyo", target_filler: "target", no: "15", item_kana: "ゆいいつ",
+          item: "唯一", item_ro: "yuiitsu", julius: "ゆいーつ", HLLL: "yes", fst_mora_v: "u" },        
+};
+
+// word with furigana above it (no ruby when the word is already in kana)
+const rubyWord = (w) => {
+  const kana = WORD_META[w].item_kana;
+  return kana === w ? w : `<ruby>${w}<rt>${kana}</rt></ruby>`;
+};
+
+// image above the written word (used in every phase)
+const visual = (w) => `<img src="${imgFor(w)}" style="max-height:250px; max-width:400px;"><p style="font-size:36px;">${rubyWord(w)}</p>`;
+
+const N_REPS = 2;
+const WORD_DURATION = 6000;
+const GAP = 500;
+
+const timeline = [];
+
+// screen shown after each recording: participant presses space to move on
+const spaceNext = (data, html) => ({
+  type: jsPsychHtmlKeyboardResponse,
+  stimulus: html || '<p style="font-size:28px;">録音が終わりました。</p><p>スペースキーを押して次に進んでください。</p>',
+  choices: [" "],
+  post_trial_gap: GAP,
+  data: data
+});
+
+var browser_check = {
+  type: jsPsychBrowserCheck,
+  inclusion_function: (data) => {
+    return data.mobile === false
+  },
+  exclusion_message: (data) => {
+    if (data.mobile) {
+      return '<p>この実験はパソコンでしか参加できません。</p>';
+    }
+  }
+};
+
+// Chrome is recommended, not required: other browsers see a notice and can continue
+const chrome_notice = {
+  timeline: [{
+    type: jsPsychHtmlButtonResponse,
+    stimulus: '<p>この実験はGoogle Chromeでの参加を推奨しています。</p><p>他のブラウザでも参加できますが、可能であればChromeをお使いください。</p>',
+    choices: ['このまま続ける']
+  }],
+  conditional_function: function() {
+    const d = jsPsych.data.get().filter({trial_type: 'browser-check'}).last(1).values()[0];
+    return !!d && d.browser !== 'chrome';
+  }
+};
+
+//
+const welcome = {
+  type: jsPsychHtmlButtonResponse,
+  prompt: "<p>実験に参加いただきありがとうございます。</p>"+
+  "<p>研究の性質上、<strong>生物学上女性の方</strong>のみ参加いただけます。</p>",
+  stimulus: "",
+  choices: ["次へ"],
+};
+
+// Initializing global variable to store participant information
+window.participant_info = {};
+
+const background = {
+  type: jsPsychSurveyText,
+  questions: [{
+    prompt: "<p> あなたの年齢をお答えください。</p>",
+    required: true,
+    name: 'Age',
+  },
+  ],
+  button_label: "次へ",
+  on_finish: function(data) {
+    // 修正: 'Account' ではなく 'ID' を使用
+    window.participant_info.Age = data.response.Age;
+  }
+};
+
+const gender = {
+  type: jsPsychHtmlButtonResponse,
+  stimulus: '<p>あなたのジェンダー（社会的な性）をお答えください。</p>',
+  choices: ['女性',
+    '男性',
+    'それ以外'],
+  response_ends_trial: true,
+  on_finish: function(data) {
+    // 修正: data.responseは選択したボタンのインデックス(0, 1, 2)なので、テキストに変換
+    const genderChoices = ['女性',
+      '男性',
+      'それ以外'];
+    window.participant_info.Gender = genderChoices[data.response];
+
+    jsPsych.data.addProperties({
+      ID: window.participant_info.ID,
+      Age: window.participant_info.Age,
+      Gender: window.participant_info.Gender
+    });
+  }
+};
+
+const birthplace = {
+  type: jsPsychSurveyText,
+  questions: [{
+    prompt: "これまでに住んできた場所をお答えください。<br>\
+    例: 0-5歳 東京都世田谷区、5-18歳 東京都狛江市、18-42歳 東京都調布市",
+    required: true,
+    horizontal: true,
+    name: 'birthplace'
+  }],
+  button_label: '次へ',
+};
+
+var end_info = {
+  type: jsPsychHtmlKeyboardResponse,
+  stimulus: '<p>参加者情報の入力が完了しました。</p><p>これから実験の練習を開始します。何かキーを押して続行してください。</p>',
+};
+
+// preload all audio and images before the task starts
+const preload = {
+  type: jsPsychPreload,
+  audio: [...words.map(audioFor), ...[500,1000,2000,4000].map((hz) => WAV_DIR + hz + ".wav")],
+  images: [...words.map(imgFor), "image/order.png"],
+  message: '<p>実験の準備をしています。しばらくお待ちください。</p>',
+  error_message: '<p>ファイルの読み込みに失敗しました。ページを再読み込みしてください。</p>',
+  continue_after_error: false
+};
+
+timeline.push(browser_check, chrome_notice, preload, welcome, background, birthplace, end_info);
+
+timeline.push({
+  type: jsPsychInitializeMicrophone,
+  device_select_message: 'これは被験者にマイクを許可してもらうための試行です。<br>\
+コンピュータに内蔵されたマイクを使用するようにしてください。',
+  button_label: 'マイクを許可した: 次へ進む',
+});
+
+// Record the microphone / recording environment after permission is granted
+const mic_info = {
+  type: jsPsychCallFunction,
+  func: function() {
+    const info = {};
+    try {
+      const recorder = jsPsych.pluginAPI.getMicrophoneRecorder();
+      const track = recorder.stream.getAudioTracks()[0];
+      const s = track.getSettings();
+      info.mic_label = track.label;
+      info.mic_sampleRate = s.sampleRate;
+      info.mic_sampleSize = s.sampleSize;
+      info.mic_channelCount = s.channelCount;
+      info.mic_echoCancellation = s.echoCancellation;
+      info.mic_noiseSuppression = s.noiseSuppression;
+      info.mic_autoGainControl = s.autoGainControl;
+      info.mic_latency = s.latency;
+      info.rec_mimeType = recorder.mimeType;
+      info.rec_audioBitsPerSecond = recorder.audioBitsPerSecond;
+      const ctx = new (window.AudioContext || window.webkitAudioContext)();
+      info.context_sampleRate = ctx.sampleRate;
+      ctx.close();
+      info.browser_ua = navigator.userAgent;
+    } catch (e) {
+      info.mic_error = String(e);
+    }
+    console.log(info);
+    jsPsych.data.addProperties(info); // added to every later row of the CSV
+    return info;
+  }
+};
+
+// sound screening: one tone per file, participant reports whether they heard it
+timeline.push({
+  type: jsPsychHtmlButtonResponse,
+  stimulus: '<p>音声の確認を行います。</p><p>これから4つの音が順に流れます。音量を調整し、音が聞こえたかどうかをお答えください。</p>'+
+  '<p><strong>最も聞こえやすい音量に音量を調整してください。</strong></p>'+
+  '<p><strong>イヤホン、ヘッドホンは使用しないでください。</strong></p>',
+  choices: ['次へ']
+});
+for (const hz of [500, 1000, 2000, 4000]) {
+  timeline.push({
+    type: jsPsychAudioButtonResponse,
+    stimulus: WAV_DIR + hz + ".wav",
+    prompt: `<p style="font-size:36px;">${hz} Hz</p><p>音が聞こえましたか？</p>`,
+    choices: ['聞こえた', '聞こえなかった'],
+    response_allowed_while_playing: false,
+    //post_trial_gap: GAP,
+    data: { phase: "sound_screening", tone_hz: hz }
+  });
+}
+
+
+var instruction = {
+  type: jsPsychHtmlButtonResponse,
+  stimulus: '<p>あなたが本実験で行う作業は\
+  <strong>15個の単語を<font color="red">発音する → 音声を聴く → もう一度発音する</font>という流れ</strong>を行うことです。</p>'+
+  "<p>録音と聴音を行うため、<strong>他の人やテレビの音のない静かな部屋</strong>\
+  で行ってください。あなたのコンピューターのマイクで録音します。<strong>イヤホン、ヘッドホンは使用せず、パソコンのスピーカーとマイク\
+  を使用してください。</strong></p>"+
+  "<p>スペースキーを押すと次の画面に移ります。<strong>なるべくすぐにスペースキーを押してください。</strong></p>"+
+  "<p>発音する画面になったら録音が自動で始まるので<strong>すぐに発音してください。しかし、早口で発音する必要はありません。</strong></p>"+
+  "<p>録音が完了したらボタンをクリックして次に進むことができます。</p>",
+  choices: ['理解した、次へ進む。']
+};
+
+const inst_visual = {
+  type: jsPsychHtmlButtonResponse,
+  stimulus: "<p>これが実験で行う作業のイラストです。ご参考にしてください。</p>"+
+  "<p>見る必要がなければ次へ進んでください。</p>"+
+  '<img src="image/order.png" style="max-width:90%; max-height:60vh;">',
+  choices: ['次へ進む。']
+};
+
+//Testing understandings of instructions
+
+let testAccuracy = 0;
+
+const test = {
+  type: jsPsychSurveyMultiChoice,
+  preamble: "<p>実験の手順について確認します。先ほど見たあなたがこの作業で行う内容に関する問題です。</p>",
+  questions: [{
+    prompt: "この実験はどの順番で行われますか。",
+    options: ["聴く → 発音 → もう一度発音",
+      "発音 → 聴く → もう一度発音"],
+    required: true,
+    name: "audio_understand",
+  },
+    {
+      prompt: "あなたが実験を行う環境として適切なものを選んでください。",
+      options: ["静かな部屋でイヤホンをして参加する。",
+        "静かな部屋でコンピュータのマイクを許可する。",
+        "静かな部屋だがコンピュータの設定でマイクをオフにしている。"],
+      required: true,
+      name: "task_understand",
+    },
+
+    {
+      prompt: "発音する、聴く、もう一度発音する、の3つの作業はどのように進めますか。",
+      options: ["作業が終了した画面が表示されたら時間をおいてスペースキーを押す。",
+        "発音する時間は短いので早口で話す。",
+        "なるべく素早くスペースキーを押して次へ進み普段通り発音する。"],
+      required: true,
+      name: "nonce_understand",
+    }],
+
+  button_label: "回答を完了する。",
+  on_finish: function(data) {
+
+    testAccuracy = 0;
+
+    testAccuracy += Number(data.response["audio_understand"] === "発音 → 聴く → もう一度発音");
+    testAccuracy += Number(data.response["task_understand"] === "静かな部屋でコンピュータのマイクを許可する。");
+    testAccuracy += Number(data.response["nonce_understand"] === "なるべく素早くスペースキーを押して次へ進み普段通り発音する。");
+
+    testAccuracy = testAccuracy / 3;
+  },
+};
+
+
+// If the response is not correct, the instruction is shown one more time.
+
+const notifyagain = {
+  type: jsPsychHtmlButtonResponse,
+  stimulus: "あなたの回答には実験の手順に関して誤りがありました。"+
+  "もう一度手順を読んで確認してください。<br>",
+  choices: ["もう一度確認する。"],
+};
+const notifytlOneMore = {
+  timeline: [notifyagain],
+  conditional_function: function() {
+    return testAccuracy !== 1
+  }
+};
+
+// If the response is correct, I appreciate a participant to understand my intension properly. After confirmation,\
+//The timeline goes to experiment section.
+
+const Correct = {
+  type: jsPsychHtmlButtonResponse,
+  stimulus: "あなたの回答は全問正解でした！" +
+  "実験の手順に関して正しく理解してくださりありがとうございます。 <br>" +
+  "それではこれから実験の練習課題を行います。<br>",
+  choices: ["次へ"],
+};
+
+const notifyCorrect = {
+  timeline: [Correct],
+  conditional_function: function() {
+    return testAccuracy === 1
+  }
+};
+
+// Run conditionnally instruction and test section
+const inst_test = {
+  timeline: [instruction,
+    inst_visual,
+    test,
+    notifytlOneMore,
+    notifyCorrect],
+  loop_function: function() {
+    return testAccuracy !== 1;
+  }
+};
+
+timeline.push(inst_test);
+
+
+// stimuli in fixed order; the 5 repetitions of each stimulus are consecutive
+for (const w of words) {
+  for (let rep = 1; rep <= N_REPS; rep++) {
+    const info = { word: w, repetition: rep, ...WORD_META[w] };
+
+    // 0. fixation cross before reading
+    timeline.push({
+      type: jsPsychHtmlKeyboardResponse,
+      stimulus: '<p style="font-size:48px;">+</p>',
+      choices: "NO_KEYS",
+      trial_duration: 500,
+      data: { ...info, phase: "fixation" }
+    });
+
+    // 1. read aloud (baseline production)
+    timeline.push({
+      type: jsPsychHtmlAudioResponse,
+      stimulus: `<img src="${imgFor(w)}" style="max-height:250px; max-width:400px;"><p style="font-size:36px;">${rubyWord(w)}</p><p>読んでください</p>`,
+      recording_duration: WORD_DURATION,
+      stimulus_duration: WORD_DURATION,
+      show_done_button: true,
+      done_button_label: '録音が完了しました',
+      allow_playback: false,
+      post_trial_gap: GAP,
+      data: { ...info, phase: "read" }
+    });
+    timeline.push(spaceNext({ ...info, phase: "read_continue" }));
+
+    // 2. listen to the other speaker
+    timeline.push({
+      type: jsPsychAudioKeyboardResponse,
+      stimulus: audioFor(w),
+      prompt: visual(w) + `<p style="font-size:32px;">よく聴いてください</p>`,
+      choices: "NO_KEYS",
+      trial_ends_after_audio: true,
+      post_trial_gap: GAP,
+      data: { ...info, phase: "listen" }
+    });
+
+    // 2b. space key screen between listening and imitating
+    timeline.push(spaceNext({ ...info, phase: "listen_continue" },
+      '<p style="font-size:28px;">音声が終わりました。</p><p>スペースキーを押して次に進んでください。</p>'));
+
+    // 3. imitate the audio
+    timeline.push({
+      type: jsPsychHtmlAudioResponse,
+      stimulus: visual(w) + `<p style="font-size:32px;">先ほどの音声を繰り返してください</p>`,
+      recording_duration: WORD_DURATION,
+      stimulus_duration: WORD_DURATION,
+      show_done_button: true,
+      done_button_label: '録音が完了しました',
+      allow_playback: false,
+      post_trial_gap: GAP,
+      data: { ...info, phase: "imitate" }
+    });
+    timeline.push(spaceNext({ ...info, phase: "imitate_continue" }));
+  }
+}
+
+const dialect = {
+    type: jsPsychSurveyText,
+    questions: [{
+      prompt: "<p>あなたが聴いた音声はどの地域の方言だと思いましたか。\
+      直感でお答えください。</p>",
+      required: true,
+      name: 'dialect',
+      horizontal: true,
+    }],
+    button_label: '次へ',
+  };
+  
+// Labels of likert questions
+var dialect_use = ["全て標準語", "ほぼ全て標準語", "標準語と関西弁半分ずつ",
+"ほぼ全て関西弁", "全て関西弁"]
+  
+const life_stage = {
+  type: jsPsychSurveyLikert,
+  preamble: "<p>実はあなたが聴いた音声は<strong>関西弁</strong>でした。</p>"+
+  "<p>それぞれの期間で<strong>あなたが聴いていた</strong>方言をお答えください。</p>",
+  questions: [
+    {prompt: "<p>幼児期</p>", name: '18.1', labels: dialect_use},
+    {prompt: "<p>幼稚園、保育園</p>", name: '18.2', labels: dialect_use},
+    {prompt: "<p>小学校</p>", name: '18.3', labels: dialect_use},
+    {prompt: "<p>中学校、高校</p>", name: '18.4', labels: dialect_use},
+  ],
+  randomise_question_order: false,
+  required: true,
+  button_label: '次へ'
+};
+
+const people = {
+  type: jsPsychSurveyLikert,
+  preamble: "<p>以下の人々からあなたはどちらの方言を聞くかお答えください。</p>"+
+  "<p>該当の人がいない場合、または答えたくない場合は空欄にしてください。</p>",
+  questions: [
+    {prompt: "<p>両親</p>", name: '19.1', labels: dialect_use},
+    {prompt: "<p>兄弟、姉妹</p>", name: '19.2', labels: dialect_use},
+    {prompt: "<p>祖父母</p>", name: '19.3', labels: dialect_use},
+    {prompt: "<p>それ以外の親戚</p>", name: '19.4', labels: dialect_use},
+    {prompt: "<p>パートナー</p>", name: '19.5', labels: dialect_use},
+    {prompt: "<p>同居人</p>", name: '19.6', labels: dialect_use},
+    {prompt: "<p>近所の住人</p>", name: '19.7', labels: dialect_use},
+    {prompt: "<p>友人</p>", name: '19.8', labels: dialect_use},
+    
+  ],
+  randomise_question_order: false,
+  required: false,
+  button_label: '次へ'
+};
+
+const situation = {
+  type: jsPsychSurveyLikert,
+  preamble: "<p>以下の状況においてあなたはどちらの方言を聞くかお答えください。</p>"+
+  "<p>該当の状況が存在しない場合、または答えたくない場合は空欄にしてください。</p>",
+  questions: [
+    {prompt: "<p>家庭</p>", name: '20.1', labels: dialect_use},
+    {prompt: "<p>学校</p>", name: '20.2', labels: dialect_use},
+    {prompt: "<p>職場</p>", name: '20.3', labels: dialect_use},
+    {prompt: "<p>娯楽 (例: 友人と出かける、映画を見る...)</p>", name: '20.4', labels: dialect_use},
+    {prompt: "<p>趣味としての活動など (例: あなたの趣味、スポーツ、ボランティア、ゲーム...)</p>", name: '20.5', labels: dialect_use},
+    {prompt: "<p>ショッピング、飲食店、他の商サービス</p>", name: '20.6', labels: dialect_use},
+    {prompt: "<p>近所の住人</p>", name: '20.7', labels: dialect_use},
+    {prompt: "<p>病院、役所、銀行などの公的サービス</p>", name: '20.8', labels: dialect_use},
+    
+  ],
+  randomise_question_order: false,
+  required: false,
+  button_label: '次へ'
+};
+
+const activity = {
+  type: jsPsychSurveyLikert,
+  preamble: "<p>以下の活動においてあなたはどちらの方言を聞くかお答えください。</p>"+
+  "<p>該当の活動をおこなわない場合、または答えたくない場合は空欄にしてください。</p>",
+  questions: [
+    {prompt: "<p>チャットメッセージ</p>", name: '21.1', labels: dialect_use},
+    {prompt: "<p>SNS (Instagram, TikTokなど)</p>", name: '21.2', labels: dialect_use},
+    {prompt: "<p>テレビを見る、ラジオを聴く</p>", name: '21.3', labels: dialect_use},
+    {prompt: "<p>映画を見る</p>", name: '21.4', labels: dialect_use},
+    {prompt: "<p>インターネット (YouTube等のネット動画)</p>", name: '21.5', labels: dialect_use},
+    
+  ],
+  randomise_question_order: false,
+  required: false,
+  button_label: '次へ'
+};
+
+
+
+timeline.push(dialect, life_stage, people, situation, activity);
+
+
+
+//debriefing session
+const end_task = {
+  type: jsPsychHtmlKeyboardResponse,
+  stimulus: "<p>本実験の作業は終了です。最後にこの実験に参加してみての\
+  あなたの意見について尋ねます。<br>頂いたご意見は今後実施する本実験に生かしますので<strong>遠慮のない率直な意見</strong>\
+  を頂けますと幸いです。<br>5段階の後の記述回答は任意ですがぜひ書いてくださると参考になります。</p>"
+};
+
+var likert_evaluate = [
+  "全くそう思わない", 
+  "どちらかといえばそう思わない", 
+  "どちらとも言えない", 
+  "少しそう思う", 
+  "とてもそう思う"
+];
+
+var likert_length = [
+  "非常に短かった",
+  "少し短かった",
+  "ちょうどいい長さだった",
+  "少し長かった",
+  "非常に長かった"];
+
+var debrief_likert = {
+  type: jsPsychSurveyLikert,
+  questions: [
+    {prompt: "作業に関する指示はわかりやすく、スムーズに参加できた。", name: 'clarity_inst', labels: likert_evaluate},
+    {prompt: "録音は問題なく簡単に行うことができた。", name: 'easy_record', labels: likert_evaluate},
+    {prompt: "作業にかかる長さはいかがでしたか？", name: 'length', labels: likert_length},
+  ],
+  randomize_question_order: false,
+  button_label: '次へ'
+};
+
+const debrief_type = {
+  type: jsPsychSurveyText,
+  questions: [
+    {prompt: "「作業に関する指示はわかりやすく、スムーズに参加できた。」\
+    についてあなたがそう思った理由をお聞かせください。"},
+    {prompt: "「録音は問題なく簡単に行うことができた。」\
+    についてあなたがそう思った理由をお聞かせください。"},
+    {prompt: "「作業にかかる長さはいかがでしたか？」\
+    についてあなたがそう思った理由をお聞かせください。"},
+    {prompt: "その他あなたが思ったことがありましたらぜひお聞かせください。"},
+    ],
+    randomize_question_order: false,
+    required: false,
+    button_label: '次へ',
+};
+
+var goodbye = {
+  type: jsPsychHtmlButtonResponse,
+  stimulus: '<p>ご回答ありがとうございました。</p>',
+  choices: ['実験を終了する。'],
+  response_ends_trial: true,
+};
+
+timeline.push(end_task, debrief_likert, debrief_type, goodbye);
+  
+  
+
+jsPsych.run(timeline);
+</script>
+</body>
+</html>
