@@ -80,3 +80,33 @@ ___
 
 担当者: 青山学院大学文学部　八鍬守
 担当者のメールアドレス: myakuwa2005@gmail.com
+
+---
+
+## 実験へ進む
+
+<div style="margin-top: 40px;">
+
+<a href="jsPsych.html" 
+   style="
+   padding: 12px 24px;
+   background-color: #2c7be5;
+   color: white;
+   text-decoration: none;
+   border-radius: 6px;
+   font-size: 16px;
+   margin-right: 20px;">
+   内容に同意しました。実験へ進む。
+</a>
+
+<a href="https://www.google.com" 
+   style="
+   padding: 12px 24px;
+   background-color: #6c757d;
+   color: white;
+   text-decoration: none;
+   border-radius: 6px;
+   font-size: 16px;">
+   ページを離れる。
+</a>
+</div>
