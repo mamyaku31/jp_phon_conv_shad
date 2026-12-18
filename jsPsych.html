@@ -51,6 +51,8 @@ const wordMeta = (item, item_kana, item_ro) => ({
   HLLL: null, fst_mora_v: null
 });
 const WORD_META = {
+  "特別": { type: "practice", target_filler: "practice", no: "0", item_kana: "とくべつ",
+          item: "特別", item_ro: "tokubetsu", julius: "とくべつ", HLLL: null, fst_mora_v: "o" },
   "文章": { type: "tokyo", target_filler: "target", no: "1", item_kana: "ぶんしょう",
           item: "文章", item_ro: "bunshou", julius: "ぶんしょー", HLLL: "yes", fst_mora_v: "u" },
   "豚肉": { type: "tokyo", target_filler: "target", no: "2", item_kana: "ぶたにく",
@@ -201,8 +203,8 @@ var end_info = {
 // preload all audio and images before the task starts
 const preload = {
   type: jsPsychPreload,
-  audio: [...words.map(audioFor), ...[500,1000,2000,4000].map((hz) => WAV_DIR + hz + ".wav")],
-  images: [...words.map(imgFor), "image/order.png"],
+  audio: [...words.map(audioFor), audioFor("特別"), ...[500,1000,2000,4000].map((hz) => WAV_DIR + hz + ".wav")],
+  images: [...words.map(imgFor), imgFor("特別"), "image/order.png"],
   message: '<p>実験の準備をしています。しばらくお待ちください。</p>',
   error_message: '<p>ファイルの読み込みに失敗しました。ページを再読み込みしてください。</p>',
   continue_after_error: false
@@ -250,24 +252,22 @@ const mic_info = {
 };
 
 // sound screening: one tone per file, participant reports whether they heard it
-timeline.push({
-  type: jsPsychHtmlButtonResponse,
-  stimulus: '<p>音声の確認を行います。</p><p>これから4つの音が順に流れます。音量を調整し、音が聞こえたかどうかをお答えください。</p>'+
-  '<p><strong>最も聞こえやすい音量に音量を調整してください。</strong></p>'+
-  '<p><strong>イヤホン、ヘッドホンは使用しないでください。</strong></p>',
-  choices: ['次へ']
-});
 for (const hz of [500, 1000, 2000, 4000]) {
   timeline.push({
-    type: jsPsychAudioButtonResponse,
-    stimulus: WAV_DIR + hz + ".wav",
-    prompt: `<p style="font-size:36px;">${hz} Hz</p><p>音が聞こえましたか？</p>`,
-    choices: ['聞こえた', '聞こえなかった'],
-    response_allowed_while_playing: false,
-    //post_trial_gap: GAP,
-    data: { phase: "sound_screening", tone_hz: hz }
+    timeline: [{
+      type: jsPsychAudioButtonResponse,
+      stimulus: WAV_DIR + hz + ".wav",   // local path: wav/500.wav
+      prompt: `<p style="font-size:36px;">${hz} Hz</p><p>音が聞こえたら「聴こえた」を押してください。<br>音量やマイクを調整したい場合は「もう一度聴く」を押してください。</p>`,
+      choices: ['聴こえた', 'もう一度聴く'],
+      response_allowed_while_playing: false,
+      data: { phase: "sound_screening", tone_hz: hz }
+    }],
+    loop_function: function(data) {
+      return data.last(1).values()[0].response === 1;
+    }
   });
 }
+
 
 
 var instruction = {
@@ -277,7 +277,7 @@ var instruction = {
   "<p>録音と聴音を行うため、<strong>他の人やテレビの音のない静かな部屋</strong>\
   で行ってください。あなたのコンピューターのマイクで録音します。<strong>イヤホン、ヘッドホンは使用せず、パソコンのスピーカーとマイク\
   を使用してください。</strong></p>"+
-  "<p>スペースキーを押すと次の画面に移ります。<strong>なるべくすぐにスペースキーを押してください。</strong></p>"+
+  "<p>音声を聞いてからもう一度発音する際は<strong>休憩がありません。画面が変わったらすぐに発音してください。</strong></p>"+
   "<p>発音する画面になったら録音が自動で始まるので<strong>すぐに発音してください。しかし、早口で発音する必要はありません。</strong></p>"+
   "<p>録音が完了したらボタンをクリックして次に進むことができます。</p>",
   choices: ['理解した、次へ進む。']
@@ -315,10 +315,10 @@ const test = {
     },
 
     {
-      prompt: "発音する、聴く、もう一度発音する、の3つの作業はどのように進めますか。",
-      options: ["作業が終了した画面が表示されたら時間をおいてスペースキーを押す。",
-        "発音する時間は短いので早口で話す。",
-        "なるべく素早くスペースキーを押して次へ進み普段通り発音する。"],
+      prompt: "作業に関して正しいものを選んでください。",
+      options: ["音声を聞いた後は休憩がある。",
+        "音声を聞いた後はすぐに発音しなくてはいけないので画面が変わる前に発音を始める。",
+        "音声を聞いた後はなるべく素早く発音を始めるが画面が変わったら行う。"],
       required: true,
       name: "nonce_understand",
     }],
@@ -330,7 +330,7 @@ const test = {
 
     testAccuracy += Number(data.response["audio_understand"] === "発音 → 聴く → もう一度発音");
     testAccuracy += Number(data.response["task_understand"] === "静かな部屋でコンピュータのマイクを許可する。");
-    testAccuracy += Number(data.response["nonce_understand"] === "なるべく素早くスペースキーを押して次へ進み普段通り発音する。");
+    testAccuracy += Number(data.response["nonce_understand"] === "音声を聞いた後はなるべく素早く発音を始めるが画面が変わったら行う。");
 
     testAccuracy = testAccuracy / 3;
   },
@@ -386,9 +386,10 @@ timeline.push(inst_test);
 
 
 // stimuli in fixed order; the 5 repetitions of each stimulus are consecutive
-for (const w of words) {
-  for (let rep = 1; rep <= N_REPS; rep++) {
-    const info = { word: w, repetition: rep, ...WORD_META[w] };
+// returns the trials of one word repetition as an array (local `timeline`, not the global one)
+const addWordTrials = (w, rep, practice) => {
+    const timeline = [];
+    const info = { word: w, repetition: rep, practice: practice, ...WORD_META[w] };
 
     // 0. fixation cross before reading
     timeline.push({
@@ -411,7 +412,7 @@ for (const w of words) {
       post_trial_gap: GAP,
       data: { ...info, phase: "read" }
     });
-    timeline.push(spaceNext({ ...info, phase: "read_continue" }));
+    //timeline.push(spaceNext({ ...info, phase: "read_continue" }));
 
     // 2. listen to the other speaker
     timeline.push({
@@ -440,7 +441,29 @@ for (const w of words) {
       post_trial_gap: GAP,
       data: { ...info, phase: "imitate" }
     });
-    timeline.push(spaceNext({ ...info, phase: "imitate_continue" }));
+    //timeline.push(spaceNext({ ...info, phase: "imitate_continue" }));
+    return timeline;
+};
+
+// practice session: one word, done once
+timeline.push({
+  type: jsPsychHtmlKeyboardResponse,
+  stimulus: '<p>ここから練習を1回行います。</p><p>本番と同じ手順です。何かキーを押して続行してください。</p>',
+  data: { phase: "practice_intro" }
+});
+timeline.push({ timeline: addWordTrials("特別", 1, true) });
+
+// notification right after the practice, before the main experiment
+timeline.push({
+  type: jsPsychHtmlButtonResponse,
+  stimulus: '<p>練習が終了しました。</p><p>次から<strong>本番の実験</strong>が始まります。</p><p>準備ができたらボタンを押してください。</p>',
+  choices: ['本番を開始する'],
+  data: { phase: "practice_end" }
+});
+
+for (const w of words) {
+  for (let rep = 1; rep <= N_REPS; rep++) {
+    timeline.push(...addWordTrials(w, rep, false));
   }
 }
 
