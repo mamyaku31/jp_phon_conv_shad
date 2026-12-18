@@ -26,6 +26,15 @@
 <body>
 <script>
   const jsPsych = initJsPsych({
+    extensions: [
+    {
+      type: jsPsychExtensionPipe,
+      params: {
+        experiment_id: "2PUOnZS6BOL6",
+        filename: () => `${subject_id}.csv`
+      }
+    }
+  ],
   show_progress_bar: true,
   message_progress_bar: '実験終了まで',
   auto_update_progress_bar: true,
