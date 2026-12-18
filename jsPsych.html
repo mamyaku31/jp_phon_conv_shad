@@ -444,7 +444,7 @@ const addWordTrials = (w, rep, practice) => {
     // 3. imitate the audio
     timeline.push({
       type: jsPsychHtmlAudioResponse,
-      stimulus: visual(w) + `<p style="font-size:32px;">先ほどの音声を繰り返してください</p>`,
+      stimulus: visual(w) + `<p style="font-size:32px;">もう一度発音してください。</p>`,
       recording_duration: WORD_DURATION,
       stimulus_duration: WORD_DURATION,
       show_done_button: true,
