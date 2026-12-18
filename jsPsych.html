@@ -415,7 +415,7 @@ const addWordTrials = (w, rep, practice) => {
     // 1. read aloud (baseline production)
     timeline.push({
       type: jsPsychHtmlAudioResponse,
-      stimulus: `<img src="${imgFor(w)}" style="max-height:250px; max-width:400px;"><p style="font-size:36px;">${rubyWord(w)}</p><p>読んでください</p>`,
+      stimulus: `<img src="${imgFor(w)}" style="max-height:250px; max-width:400px;"><p style="font-size:36px;">${rubyWord(w)}</p><p>発音してください。</p>`,
       recording_duration: WORD_DURATION,
       stimulus_duration: WORD_DURATION,
       show_done_button: true,
