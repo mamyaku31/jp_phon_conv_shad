@@ -25,7 +25,6 @@
 </head>
 <body>
 <script>
-  const subject_id = jsPsych.randomization.randomID(10);
   const jsPsych = initJsPsych({
     extensions: [
     {
@@ -43,6 +42,8 @@
     window.location = "https://google.com"
   }
 });
+
+const subject_id = jsPsych.randomization.randomID(10);
 
 const IMG_DIR = "image/";
 const WAV_DIR = "wav/";
