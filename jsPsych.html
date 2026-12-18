@@ -25,6 +25,7 @@
 </head>
 <body>
 <script>
+  const subject_id = jsPsych.randomization.randomID(10);
   const jsPsych = initJsPsych({
     extensions: [
     {
@@ -250,7 +251,7 @@ const mic_info = {
       info.rec_audioBitsPerSecond = recorder.audioBitsPerSecond;
       const ctx = new (window.AudioContext || window.webkitAudioContext)();
       info.context_sampleRate = ctx.sampleRate;
-      ctx.close();
+      await ctx.close();
       info.browser_ua = navigator.userAgent;
     } catch (e) {
       info.mic_error = String(e);
