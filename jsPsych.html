@@ -13,7 +13,6 @@
   <script src="https://unpkg.com/@jspsych/plugin-html-audio-response@1.0.3"></script>
   <script src="https://unpkg.com/@jspsych/plugin-initialize-microphone@1.0.3"></script>
   <script src="https://unpkg.com/@jspsych/plugin-html-audio-response@1.0.3"></script>
-  <script src="https://unpkg.com/@jspsych/plugin-call-function@1.2.0"></script>
   <script src="https://unpkg.com/@jspsych/plugin-survey-text@1.1.3"></script>
   <script src="https://unpkg.com/@jspsych/plugin-initialize-microphone@1.0.3"></script>
   <script src="https://unpkg.com/@jspsych/plugin-survey-multi-choice@1.1.3"></script>
@@ -264,6 +263,8 @@ const mic_info = {
     return info;
   }
 };
+
+timeline.push(mic_info);
 
 // sound screening: one tone per file, participant reports whether they heard it
 for (const hz of [500, 1000, 2000, 4000]) {
