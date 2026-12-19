@@ -31,7 +31,9 @@
       type: jsPsychExtensionPipe,
       params: {
         experiment_id: "2PUOnZS6BOL6",
-        filename: () => `${subject_id}.csv`
+        filename: () => `${subject_id}.csv`,
+        wait_message: "データを保存しています。タブを閉じないでください。",
+        success_message: "データの保存が完了しました。",
       }
     }
   ],
@@ -231,7 +233,7 @@ timeline.push({
   button_label: 'マイクを許可した: 次へ進む',
 });
 
-// Record the microphone / recording environment after permission is granted
+// Record the microphone recording environment after permission is granted
 const mic_info = {
   type: jsPsychCallFunction,
   func: function() {
@@ -578,7 +580,8 @@ const end_task = {
   type: jsPsychHtmlKeyboardResponse,
   stimulus: "<p>本実験の作業は終了です。最後にこの実験に参加してみての\
   あなたの意見について尋ねます。<br>頂いたご意見は今後実施する本実験に生かしますので<strong>遠慮のない率直な意見</strong>\
-  を頂けますと幸いです。<br>5段階の後の記述回答は任意ですがぜひ書いてくださると参考になります。</p>"
+  を頂けますと幸いです。<br>5段階の後の記述回答は任意ですがぜひ書いてくださると参考になります。</p>"+
+  "<p>どれかのキーを押して次へ進んでください。</p>",
 };
 
 var likert_evaluate = [
